@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tour Management Chatbox - Indian Tri-color Theme</title>
+<style>
+  /* Reset and base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #fefefe;
+    height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Chatbox container */
+  #chatbox-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 320px;
+    max-width: 90vw;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    border-radius: 12px;
+    font-size: 14px;
+    user-select: none;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1000;
+  }
+
+  /* Chat header with Indian tri-color saffron top color */
+  #chatbox-header {
+    background: #FF9933; /* Saffron */
+    color: white;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #chatbox-header span {
+    user-select: none;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Ashoka Chakra icon (SVG inline) next to the title */
+  #chatbox-header svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    fill: #054187; /* Navy blue for Ashoka Chakra */
+  }
+
+  /* Chat messages area white background */
+  #chatbox-messages {
+    background: #ffffff; /* white */
+    padding: 12px 16px;
+    height: 300px;
+    overflow-y: auto;
+    flex-grow: 1;
+    white-space: pre-wrap; /* preserve line breaks */
+  }
+
+  /* Chat message bubbles */
+  .message {
+    max-width: 75%;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    font-weight: 500;
+    white-space: pre-wrap;
+  }
+
+  /* User messages: green background with white text (Indian green) */
+  .message.user {
+    background-color: #138808; /* Indian green */
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Bot messages: saffron background with dark text */
+  .message.bot {
+    background-color: #FF9933; /* saffron */
+    color: #3a1b00;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    white-space: pre-wrap;
+  }
+
+  /* Chat input area with subtle tri-color border bottom */
+  #chatbox-input-area {
+    border-top: 1px solid #ddd;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    background: white;
+  }
+
+  #chatbox-input {
+    flex-grow: 1;
+    border: 1px solid #138808; /* green border */
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 14px;
+    resize: none;
+    height: 36px;
+    transition: border-color 0.2s ease;
+  }
+
+  #chatbox-input:focus {
+    outline: none;
+    border-color: #FF9933; /* saffron focus */
+  }
+
+  #chatbox-send-btn {
+    background-color: #138808; /* green */
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 8px 14px;
+    margin-left: 10px;
+    cursor: pointer;
+    border-radius: 20px;
+    transition: background-color 0.2s ease;
+  }
+
+  #chatbox-send-btn:hover {
+    background-color: #0b5d05;
+  }
+
+  /* Scrollbar styling for messages */
+  #chatbox-messages::-webkit-scrollbar {
+    width: 6px;
+  }
+  #chatbox-messages::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+  }
+
+  /* Minimized chatbox style */
+  #chatbox-container.minimized #chatbox-messages,
+  #chatbox-container.minimized #chatbox-input-area {
+    display: none;
+  }
+
+  /* Animated scroll to bottom */
+  .scrolling {
+    scroll-behavior: smooth;
+  }
+</style>
+</head>
+<body>
+<div id="chatbox-container" aria-live="polite" aria-atomic="false" role="region" aria-label="Tour Management chatbox">
+  <div id="chatbox-header" tabindex="0" aria-expanded="true" aria-controls="chatbox-messages chatbox-input-area">
+    <span>
+      <!-- Ashoka Chakra SVG -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="#054187" stroke-width="1.5" fill="none"/>
+        <g stroke="#054187" stroke-width="1.2" stroke-linecap="round">
+          <line x1="12" y1="2" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/>
+          <line x1="5.5" y1="18.5" x2="18.5" y2="5.5"/>
+          <line x1="12" y1="12" x2="22" y2="2"/>
+          <line x1="12" y1="12" x2="22" y2="22"/>
+          <line x1="12" y1="12" x2="2" y2="22"/>
+          <line x1="12" y1="12" x2="2" y2="2"/>
+        </g>
+      </svg>
+      Tour Help Chat
+    </span>
+    <button id="chatbox-toggle-btn" aria-label="Minimize chatbox" title="Minimize chatbox" style="all:unset;cursor:pointer;color:#fff;font-weight:bold;font-size:20px;">&#x2212;</button>
+  </div>
+  <div id="chatbox-messages" role="log" aria-live="polite" aria-relevant="additions">
+    <!-- Chat messages will appear here dynamically -->
+  </div>
+  <form id="chatbox-input-area" aria-label="Send a chat message">
+    <textarea id="chatbox-input" rows="1" maxlength="300" placeholder="Type your message..." aria-label="Type your message"></textarea>
+    <button type="submit" id="chatbox-send-btn" aria-label="Send message">Send</button>
+  </form>
+</div>
+
+<script>
+  (function(){
+    const chatboxContainer = document.getElementById('chatbox-container');
+    const chatboxToggleBtn = document.getElementById('chatbox-toggle-btn');
+    const chatboxMessages = document.getElementById('chatbox-messages');
+    const chatboxInput = document.getElementById('chatbox-input');
+    const chatboxForm = document.getElementById('chatbox-input-area');
+
+    const STORAGE_KEY = 'tourchat_minimized';
+
+    function addMessage(text, type='bot') {
+      if (!text || !text.trim()) return;
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + type;
+      msgDiv.textContent = text;
+      chatboxMessages.appendChild(msgDiv);
+      chatboxMessages.classList.add('scrolling');
+      chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+      setTimeout(() => chatboxMessages.classList.remove('scrolling'), 500);
+    }
+
+    function toggleChatbox() {
+      const isMinimized = chatboxContainer.classList.toggle('minimized');
+      chatboxToggleBtn.innerHTML = isMinimized ? '&#x2b;' : '&#x2212;';
+      chatboxToggleBtn.setAttribute('aria-label', isMinimized ? 'Expand chatbox' : 'Minimize chatbox');
+      chatboxToggleBtn.setAttribute('title', isMinimized ? 'Expand chatbox' : 'Minimize chatbox');
+      chatboxContainer.querySelector('#chatbox-header').setAttribute('aria-expanded', !isMinimized);
+      localStorage.setItem(STORAGE_KEY, isMinimized ? '1' : '0');
+    }
+
+    chatboxToggleBtn.addEventListener('click', toggleChatbox);
+
+    if(localStorage.getItem(STORAGE_KEY) === '1') {
+      chatboxContainer.classList.add('minimized');
+      chatboxToggleBtn.innerHTML = '&#x2b;';
+      chatboxToggleBtn.setAttribute('aria-label', 'Expand chatbox');
+      chatboxToggleBtn.setAttribute('title', 'Expand chatbox');
+      chatboxContainer.querySelector('#chatbox-header').setAttribute('aria-expanded', 'false');
+    }
+
+    function handleUserMessage(userText) {
+      addMessage(userText, 'user');
+      setTimeout(() => {
+        generateBotResponse(userText);
+      }, 700);
+    }
+
+    function generateBotResponse(userText) {
+      userText = userText.toLowerCase();
+      let response = "Sorry, I didn't quite get that. Could you please rephrase?";
+
+      if (userText.includes('hello') || userText.includes('hi')) {
+        response = "Hello! How can I assist you with your tour planning today?";
+      } else if (userText.includes('book') && userText.includes('tour')) {
+        response = "I can help you book tours. Which destination are you interested in?";
+      } else if (userText.includes('price') || userText.includes('cost')) {
+        response = "Our tour prices vary depending on the package and destination. Can you specify which tour?";
+      } else if (userText.includes('thank')) {
+        response = "You're welcome! Let me know if you have any other questions.";
+      } else if (userText.includes('help')) {
+        response = "I'm here to help! You can ask about tour bookings, prices, and availability.";
+      } else if (userText.includes('bye') || userText.includes('goodbye')) {
+        response = "Goodbye! Have a great day and enjoy your travels!";
+      } else if (userText.includes('kashmir') && (userText.includes('plan') || userText.includes('trip') || userText.includes('tour'))) {
+        // Detailed Kashmir trip plan response multiline
+        response =
+`Sure! Here's a detailed day-to-day itinerary for your Kashmir trip:
+
+Day 1: Arrival in Srinagar
+- Arrive at Srinagar Airport.
+- Check into a houseboat or hotel (e.g., Hotel Heevan, Houseboat Noor Mahal).
+- Relax with a Shikara ride on Dal Lake.
+- Dinner at local restaurant.
+
+Day 2: Srinagar Local Sightseeing
+- Visit Mughal Gardens: Shalimar Bagh, Nishat Bagh, and Chashme Shahi.
+- Explore the old city and Jamia Masjid.
+- Visit Hazratbal Shrine.
+- Enjoy Kashmiri cuisine for dinner.
+
+Day 3: Gulmarg Day Trip
+- Drive to Gulmarg (about 2 hours).
+- Take the Gondola ride to Apharwat Peak.
+- Enjoy skiing (winter) or nature walks (summer).
+- Return to Srinagar for overnight stay.
+
+Day 4: Pahalgam Excursion
+- Travel to Pahalgam (approx 3-4 hours).
+- Visit Betaab Valley, Aru Valley, and Lidder River.
+- Optional: Horse riding or trekking.
+- Stay overnight in Pahalgam.
+
+Day 5: Sonamarg Day Trip
+- Drive to Sonamarg (approx 2 hours).
+- Explore the meadows, take pony rides.
+- Visit Thajiwas Glacier.
+- Return to Srinagar in the evening.
+
+Day 6: Departure
+- Shopping for local handicrafts and dry fruits.
+- Transfer to Srinagar Airport for departure.
+
+Estimated Cost:
+- Accommodation: ₹3,000 to ₹8,000 per night depending on choice.
+- Food: ₹500 to ₹1,000 per day.
+- Transport & Sightseeing: ₹3,000 approx for entire trip.
+- Total Approximate Budget: ₹25,000 - ₹40,000 per person.
+
+Let me know if you'd like me to help with booking hotels or transport!`;
+      }
+
+      addMessage(response, 'bot');
+    }
+
+    chatboxForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const userText = chatboxInput.value.trim();
+      if (userText.length === 0) return;
+      handleUserMessage(userText);
+      chatboxInput.value = '';
+      chatboxInput.style.height = 'auto';
+    });
+
+    chatboxInput.addEventListener('input', e => {
+      chatboxInput.style.height = 'auto';
+      chatboxInput.style.height = chatboxInput.scrollHeight + 'px';
+    });
+
+    addMessage("Welcome to Tour Help Chat! Ask me anything about your tours.", 'bot');
+
+  })();
+</script>
+</body>
+</html>
+
